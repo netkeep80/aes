@@ -52,31 +52,7 @@ jobs:
           const r=JSON.parse(readFileSync(path,'utf8'));
           assert.equal(r.format,'repo-guard/local-compiler-v1');
           assert.equal(r.base,base); assert.equal(r.head,head);
-          if(base==='0f532d948e8692b6dc9fc8573e07dac6ff5005eb'){
-            const {execFileSync}=await import('node:child_process');
-            // При первом подключении исходное дерево закономерно не имеет карточек.
-            const actual=execFileSync('git',['-c','core.quotePath=false','ls-tree','-r','--name-only',base],{encoding:'utf8'}).trim().split('\n').sort();
-            assert.equal(r.ok,false); assert.equal(Number(status),1);
-            assert.equal(r.j1.base,false); assert.equal(r.j1.head,true);
-            assert.equal(r.j1.justified,r.j1.tracked);
-            assert.equal(r.j2.head,true); assert.equal(r.j3.ok,true);
-            assert.deepEqual(r.diagnostics.map(d=>{assert.equal(d.code,'unjustified_resource');assert(d.subject.startsWith(base+':'));return d.subject.slice(41)}).sort(),actual);
-            console.log('Ожидаемый отрицательный результат исходного снимка:',actual.length);
-          }else{
-            assert.equal(r.ok,true,JSON.stringify(r.diagnostics));
-            assert.equal(Number(status),0);
-          }
+          assert.equal(r.ok,true,JSON.stringify(r.diagnostics));
+          assert.equal(Number(status),0);
           console.log('PASS exact RepoGuard',JSON.stringify({j1:r.j1,j2:r.j2}));
           NODE
-          if [ "$RG_BASE" = '0f532d948e8692b6dc9fc8573e07dac6ff5005eb' ]; then
-            node "$GITHUB_WORKSPACE/toolchain/dist/repo-guard.mjs" --repo-root "$PWD" check --base "$RG_HEAD" --head "$RG_HEAD" --format json > "$RUNNER_TEMP/rg-self.json"
-            node --input-type=module - "$RUNNER_TEMP/rg-self.json" "$RG_HEAD" <<'NODE'
-          import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
-          const [path,head]=process.argv.slice(2);
-          const r=JSON.parse(readFileSync(path,'utf8'));
-          assert.equal(r.base,head); assert.equal(r.head,head); assert.equal(r.ok,true,JSON.stringify(r.diagnostics));
-          assert.equal(r.j1.tracked,r.j1.justified);
-          console.log('Проверка нового снимка:',JSON.stringify(r.j1),JSON.stringify(r.j2));
-          NODE
-          fi

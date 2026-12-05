@@ -1,80 +1,28 @@
 format: repo-guard/requirement-v1
 id: AES-TR-02
-normative: "### AES-TR-02 — Доступность исходной контрольной поставки до разделения\n\nДо завершения перехода на новый адрес пользователь должен иметь доступ к архивной версии 2.2.0 по прежнему адресу https://netkeep80.github.io/aes/. Исходники редактора сохраняются в инженерном репозитории до подтверждения пути сохранения прежних черновиков и получения архивной поставки. Критерий приёмки исходного состояния: контрольная сумма публичного HTML равна 340e3076517b71c4fb62c1b89fd3211f40de4fb44863fcebbc726b60fe9bb81b; исходные испытания сборки, редактирования и автономного HTML завершены успешно. Источник: задача #2, принятая M5. Это временное требование перехода."
+normative: "### AES-TR-02 — Доступ к архивной поставке и новому редактору\n\nПо прежнему адресу пользователь должен видеть ссылку на новый редактор и ссылку для скачивания автономной контрольной версии 2.2.0 с обезличенными демонстрационными данными. Архив должен соответствовать снимку bf37a8488cb8907aeb20031cd6174a819eabcd78 репозитория AES Studio. Критерий приёмки: контрольная сумма скачанного архива равна b183f896e864acb309f1fa865dbf7b961b38d186add3356617afdf22f1032671; архив открывается без сети и принимает корректный контрольный проект. Старые параметры адреса не запускают редактор автоматически; страница сообщает об этом. Источник: задача #2."
 lifecycle:
   accepted: false
   current: false
   published: false
 relations:
-  - predicates: [documents]
-    target:
-      kind: artifact
-      path: "designer/README.md"
   - predicates: [implemented_by]
     target:
       kind: artifact
-      path: "designer/build.py"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/design.css"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/diagram.js"
-  - predicates: [verified_by]
-    target:
-      kind: artifact
-      path: "designer/diagram_smoke.py"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/editor.js"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/engineering.js"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/model.js"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/ortho.js"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/overview.js"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/physical-ui.js"
-  - predicates: [verified_by]
-    target:
-      kind: artifact
-      path: "designer/physical.test.cjs"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/shell.html"
-  - predicates: [verified_by]
-    target:
-      kind: artifact
-      path: "designer/smoke.py"
-  - predicates: [documents]
-    target:
-      kind: artifact
-      path: "designer/vendor/LICENSE"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/vendor/html_dbms-core.js"
-  - predicates: [implemented_by]
-    target:
-      kind: artifact
-      path: "designer/wiring.js"
+      path: "index.html"
   - predicates: [implemented_by]
     target:
       kind: artifact
       path: ".github/workflows/pages.yml"
+  - predicates: [verified_by]
+    target:
+      kind: artifact
+      path: "tests/recovery.py"
+  - predicates: [verified_by]
+    target:
+      kind: artifact
+      path: ".github/workflows/pages.yml"
+  - predicates: [documents]
+    target:
+      kind: artifact
+      path: "README.md"
