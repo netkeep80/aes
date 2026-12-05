@@ -1,5 +1,6 @@
 """Проверка старого адреса на синтетических строках, без реальных данных."""
 import json
+import base64
 import sys
 import shutil
 import tempfile
@@ -52,8 +53,16 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
         e.value.save_as(d/"raw.json")
         assert (d/"raw.json").read_bytes()==raw[k].encode()
     assert p.evaluate("JSON.stringify(localStorage)")==before
-    with p.expect_download() as e: p.get_by_role("link",name="Скачать автономную контрольную версию 2.2.0").click()
-    e.value.save_as(d/"archive.html")
+    link=p.get_by_role("link",name="Скачать автономную контрольную версию 2.2.0")
+    expect(link).to_have_attribute("href","archive.html")
+    if "--live" in sys.argv:
+        with p.expect_download() as e: link.click()
+        e.value.save_as(d/"archive.html")
+    else:
+        # Перехват ответа Chromium отменяет обычную загрузку; проверяем
+        # фактический ответ по адресу ссылки без подмены его содержимого.
+        encoded=p.evaluate("""async href=>{const response=await fetch(href);if(!response.ok)throw Error(response.status);const blob=await response.blob();return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob)})}""",link.get_attribute("href"))
+        (d/"archive.html").write_bytes(base64.b64decode(encoded))
     assert (d/"archive.html").read_bytes()==Path("dist/archive.html").read_bytes()
     off=browser.new_context(offline=True)
     page=off.new_page()

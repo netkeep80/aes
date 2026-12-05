@@ -75,3 +75,22 @@ jobs:
             sleep 5
           done
           exit 1
+  live:
+    if: github.event_name != 'pull_request'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Проверка реальных опубликованных файлов
+        run: |
+          set -eu
+          mkdir -p dist
+          curl -fsSL --max-time 30 https://netkeep80.github.io/aes/ -o dist/index.html
+          cmp index.html dist/index.html
+          curl -fsSL --max-time 30 https://netkeep80.github.io/aes/archive.html -o dist/archive.html
+          echo 'b183f896e864acb309f1fa865dbf7b961b38d186add3356617afdf22f1032671  dist/archive.html' | sha256sum -c -
+          python3 -m venv "$RUNNER_TEMP/aes-tests"
+          "$RUNNER_TEMP/aes-tests/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/aes-tests/bin/python" tests/recovery.py --live
