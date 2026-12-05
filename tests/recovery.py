@@ -1,5 +1,6 @@
 """Проверка старого адреса на синтетических строках, без реальных данных."""
 import json
+import sys
 import shutil
 import tempfile
 from pathlib import Path
@@ -17,7 +18,19 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
     d = Path(d)
     browser = pw.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
     c = browser.new_context()
-    c.route(url+"**", lambda r: r.fulfill(status=200,content_type="text/html; charset=utf-8",body=Path("dist/archive.html" if r.request.url==url+"archive.html" else "dist/index.html").read_bytes()))
+    def route(r):
+        archive = r.request.url == url+"archive.html"
+        r.fulfill(status=200,content_type="text/html; charset=utf-8",
+                  headers={"Content-Disposition":"attachment; filename=archive.html"} if archive else {},
+                  body=Path("dist/archive.html" if archive else "dist/index.html").read_bytes())
+    if "--live" not in sys.argv: c.route(url+"**", route)
+    # Получаем действительную учебную модель из проверенного архива.
+    off = browser.new_context(offline=True)
+    seed = off.new_page()
+    seed.goto(Path("dist/archive.html").resolve().as_uri())
+    common = seed.evaluate("JSON.stringify(makeDemo())")
+    raw["aes-studio:AES2:work:/aes/"] = "  "+common+"\n"
+    off.close()
     p = c.new_page()
     p.goto(url)
     expect(p.locator("#status")).to_have_text("Найдено строк: 0")
@@ -46,6 +59,10 @@ with tempfile.TemporaryDirectory() as d, sync_playwright() as pw:
     page=off.new_page()
     page.goto((d/"archive.html").as_uri())
     expect(page.locator("#release")).to_have_text("2.2.0")
+    (d/"valid.json").write_text(raw["aes-studio:AES2:work:/aes/"],encoding="utf-8")
+    page.locator("#importfile").set_input_files(d/"valid.json")
+    page.get_by_role("dialog").get_by_role("button",name="Открыть",exact=True).click()
+    assert page.evaluate("JSON.stringify(model)")==common
     assert p.evaluate("JSON.stringify(localStorage)")==before
     browser.close()
     print("PASS raw values, empty/malformed/surrogate, path separation, exact archive download, offline opening")

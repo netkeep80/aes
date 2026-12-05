@@ -1,0 +1,28 @@
+format: repo-guard/requirement-v1
+id: AES-TR-02
+normative: "### AES-TR-02 — Доступ к архивной поставке и новому редактору\n\nПо прежнему адресу пользователь должен видеть ссылку на новый редактор и ссылку для скачивания автономной контрольной версии 2.2.0 с обезличенными демонстрационными данными. Архив должен соответствовать снимку bf37a8488cb8907aeb20031cd6174a819eabcd78 репозитория AES Studio. Критерий приёмки: контрольная сумма скачанного архива равна b183f896e864acb309f1fa865dbf7b961b38d186add3356617afdf22f1032671; архив открывается без сети и принимает корректный контрольный проект. Старые параметры адреса не запускают редактор автоматически; страница сообщает об этом. Источник: задача #2."
+lifecycle:
+  accepted: false
+  current: false
+  published: false
+relations:
+  - predicates: [implemented_by]
+    target:
+      kind: artifact
+      path: "index.html"
+  - predicates: [implemented_by]
+    target:
+      kind: artifact
+      path: ".github/workflows/pages.yml"
+  - predicates: [verified_by]
+    target:
+      kind: artifact
+      path: "tests/recovery.py"
+  - predicates: [verified_by]
+    target:
+      kind: artifact
+      path: ".github/workflows/pages.yml"
+  - predicates: [documents]
+    target:
+      kind: artifact
+      path: "README.md"
