@@ -1,0 +1,13 @@
+{
+  "schema": "anet-github-library-generation/research-1",
+  "scope": "netkeep80/aes",
+  "generation": 1,
+  "predecessor_commit": null,
+  "root": {
+    "path": "/aes/anet/g00000000000000000001/summary-G1.json",
+    "file_id": "file_00000000fb7881f4ae7743fd5885cf34",
+    "size_bytes": 5754,
+    "sha256": "7ffd8651f320da1e05d87993918078df16fd104e5c6c03fb5ed813feb2bfb9cb"
+  },
+  "application_effects_allowed": false
+}

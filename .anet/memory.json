@@ -1,0 +1,9 @@
+{
+  "project": "netkeep80/aes",
+  "protocol": "https://github.com/netkeep80/anet-memory/blob/main/ARCHITECTURE.md",
+  "memory": {
+    "ref": "refs/heads/anet/memory",
+    "record": ".anet/generation.json"
+  },
+  "start": "Сначала проверить live GitHub. Разрешить authority ref, прочитать запись поколения по точному commit, материализовать выбранный Library file_id, проверить size_bytes, sha256, scope и generation. При недоступности или несовпадении отказ без подстановки старого поколения. GitHub остаётся authority для требований и инженерных фактов. Новые поколения публиковать non-force expected-head CAS с повторным чтением. Не публиковать частные данные установки."
+}
